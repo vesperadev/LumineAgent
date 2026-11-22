@@ -12,6 +12,7 @@ import {
   type ModelProvider,
   type ProviderModel,
 } from "../core/providers";
+import { describeHttpFailure } from "../core/httpError";
 import { PlusIcon } from "./icons";
 
 const COLORS = ["#7c3aed", "#0e7490", "#b07a3c", "#0f766e", "#b0446a"];
@@ -318,7 +319,9 @@ async function fetchVendorModels(baseUrl: string, apiKey?: string): Promise<stri
     }),
   });
   if (!res.ok) {
-    throw new Error((await res.text()) || `HTTP ${res.status}`);
+    // 与 engine 的聊天通道同一口径：非 2xx 取正文里的一句可读原因（带 request id），
+    // 而不是把整段 JSON 甚至回显的 key 直接铺到设置面板上
+    throw new Error(describeHttpFailure(res.status, await res.text().catch(() => ""), res.headers.get("x-request-id") ?? ""));
   }
   const payload = (await res.json()) as { models?: string[] };
   const models = payload.models?.filter((id) => id.trim() !== "") ?? [];

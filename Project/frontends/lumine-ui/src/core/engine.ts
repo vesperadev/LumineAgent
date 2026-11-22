@@ -14,6 +14,7 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import { getUiSettings } from "../theme/store";
 import { activeUpstream, enabledModelIds, subscribeProviders } from "./providers";
 import { logDebug, logError, logInfo } from "./logger";
+import { describeHttpFailure } from "./httpError";
 
 const MODELS = ["deepseek-chat", "deepseek-reasoner"] as const;
 
@@ -624,7 +625,14 @@ export class ChatEngine {
       signal: this.ctrl?.signal ?? null,
     });
 
-    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+    // 非 2xx 必须读一次正文：上游的 {"error":{…}} 里有请求 id 与错误类别，
+    // 只留状态码的话，鉴权失败、额度用尽、网关超时在界面上长得一模一样（见 issues/0008）
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      throw new Error(describeHttpFailure(res.status, body, res.headers.get("x-request-id") ?? ""));
+    }
+    // 2xx 但没有正文流：与状态码错误区分开，否则会误报成上游错误
+    if (!res.body) throw new Error(`HTTP ${res.status}: 响应没有正文流`);
 
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
