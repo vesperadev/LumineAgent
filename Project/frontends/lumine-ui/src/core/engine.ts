@@ -15,6 +15,7 @@ import { getUiSettings } from "../theme/store";
 import { activeUpstream, enabledModelIds, subscribeProviders } from "./providers";
 import { logDebug, logError, logInfo } from "./logger";
 import { describeHttpFailure } from "./httpError";
+import { safeSteps } from "./steps";
 
 const MODELS = ["deepseek-chat", "deepseek-reasoner"] as const;
 
@@ -548,7 +549,7 @@ export class ChatEngine {
   private patchSteps(id: string, mutate: (steps: Step[]) => Step[]): void {
     this.state = {
       ...this.state,
-      messages: this.state.messages.map((m) => (m.id === id ? { ...m, steps: mutate(m.steps ?? []) } : m)),
+      messages: this.state.messages.map((m) => (m.id === id ? { ...m, steps: mutate(safeSteps(m.steps)) } : m)),
     };
     this.emit();
   }

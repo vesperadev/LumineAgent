@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { Markdown } from "../core/Markdown";
+import { safeSteps } from "../core/steps";
 import type { Message, StepStatus } from "../core/types";
 import { CheckIcon, ChevronRightIcon } from "./icons";
 
@@ -82,7 +83,8 @@ export function MessageBlock({ message }: { message: Message }) {
   }
 
   const streaming = message.status === "streaming";
-  const steps = message.steps ?? [];
+  // 存档/事件里的 steps 可能是任何形状：先过滤再统计，别让一条坏数据打断整个消息区
+  const steps = safeSteps(message.steps);
   const stepTotal = steps.reduce((sum, step) => sum + (step.durationMs ?? 0), 0);
 
   return (

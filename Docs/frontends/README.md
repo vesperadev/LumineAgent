@@ -26,7 +26,7 @@ npm run build    # tsc --noEmit && vite build —— 提交前必须绿
 | --- | --- | --- |
 | `src/App.tsx` | 壳层：顶栏 / 侧栏 / 消息区 / 输入卡的组合与状态接线 | 不写业务逻辑，不直接解析 SSE |
 | `src/ui/` | 纯展示组件（`SessionTabBar` `SideBar` `EmptyState` `Thread` `MessageBlock` `Composer` `SettingsPanel`） | 不发起请求、不持有领域状态 |
-| `src/core/` | 领域层：`types.ts` 协议类型、`engine.ts` 外部 store、`hooks.ts` 订阅与行为、`Markdown.tsx` 正文渲染 | 不出现颜色、字号、间距 |
+| `src/core/` | 领域层：`types.ts` 协议类型、`engine.ts` 外部 store、`hooks.ts` 订阅与行为、`Markdown.tsx` 正文渲染、`httpError.ts` 上游失败文案、`steps.ts` 步骤形状兜底 | 不出现颜色、字号、间距 |
 | `src/theme/` | UI 设置（主题 / 壁纸 / 字号 / 左栏开合），落 `localStorage` | 不写组件 |
 | `src/styles/` | `globals.css`（Percho 原样）、`typography.css`（字号事实源）、`themes.css`（palette 与壁纸）、`overrides.css`（本项目轻量 Markdown 外观） | 不放业务组件样式 |
 | `src/ui/icons/` | Percho 图标全集（逐字引入） | 不新增手绘 SVG，缺图标先在集合里找 |

@@ -23,11 +23,12 @@
 
 ## C. steps 非数组时渲染层会抛错（确认复审发现的 P2 残留）
 
-`src/ui/MessageBlock.tsx:86` 对 `steps` 调 `.reduce`；若存档里 assistant 行带 `steps: {}`（合法 JSON 但不是数组），渲染直接抛错。
+**已修（2026-11-22，`Docs/issues/0009-steps-shape-guard.md`）**：`safeSteps()` 收进 `src/core/steps.ts`，
+`MessageBlock` 与 `engine.patchSteps` 共用；非数组 → `[]`，元素缺 `id`/`label` → 丢，
+`detail`/`durationMs`/`status` 也做了白名单投影。离线断言 10/10、`npm run build` 零错误。
 
-本轮的元素校验只核 `role` 与 `text`（那是 `messagesFor` / `persistSession` 会用到的字段），未覆盖 `steps`。
-
-**验收设想**：渲染前对 `steps` 做 `Array.isArray` 守卫（或在读取时就把非数组 `steps` 丢弃）。
+原记录：`src/ui/MessageBlock.tsx:86` 对 `steps` 调 `.reduce`；若存档里 assistant 行带 `steps: {}`
+（合法 JSON 但不是数组），渲染直接抛错。本轮的元素校验只核 `role` 与 `text`，未覆盖 `steps`。
 
 ## 回滚
 
